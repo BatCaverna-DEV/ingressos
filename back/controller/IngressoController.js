@@ -1,6 +1,7 @@
 import QRCode from 'qrcode';
 import { Ingresso, Evento, Categoria } from '../model/index.js';
 import { sucesso, erro } from '../helpers/resposta.js';
+import { formatarDia } from '../helpers/ingressos.js';
 
 const gerarCodigo = () =>
   `ING-${Date.now()}-${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
@@ -69,6 +70,11 @@ export const validar = async (req, res) => {
     if (!ingresso) return erro(res, 'Ingresso não encontrado', 404);
     if (ingresso.status === 2) return erro(res, 'Ingresso já utilizado', 400);
     if (ingresso.status === 0) return erro(res, 'Ingresso cancelado', 400);
+    const hoje = formatarDia(new Date());
+    if (ingresso.data && ingresso.data !== hoje) {
+      const [a, m, d] = ingresso.data.split('-');
+      return erro(res, `Ingresso válido apenas em ${d}/${m}/${a}`, 400);
+    }
     await ingresso.update({ status: 2 });
     return sucesso(res, ingresso, 'Ingresso validado com sucesso');
   } catch (e) {

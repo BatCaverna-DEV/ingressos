@@ -72,6 +72,10 @@
                 <span class="detail-label">Evento</span>
                 <span class="detail-value">{{ resultado.ingresso.evento?.descricao }}</span>
               </div>
+              <div v-if="resultado.ingresso.data" class="result-detail-item">
+                <span class="detail-label">Dia</span>
+                <span class="detail-value">{{ resultado.ingresso.data.split('-').reverse().join('/') }}</span>
+              </div>
               <div class="result-detail-item">
                 <span class="detail-label">Categoria</span>
                 <span class="detail-value">{{ resultado.ingresso.categoria?.descricao }}</span>
