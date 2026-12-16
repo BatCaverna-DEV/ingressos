@@ -19,6 +19,9 @@
           <span :class="`event-status ${evento.status === 1 ? 'status-active' : 'status-inactive'}`">
             {{ evento.status === 1 ? 'Ativo' : 'Inativo' }}
           </span>
+          <span v-if="isAdmin && evento.inscricao_egressos !== 1" class="event-status status-inactive ms-1" title="Inscrição de egressos desabilitada">
+            <i class="fas fa-user-slash"></i> Egressos off
+          </span>
           <button v-if="isAdmin" class="event-edit-btn" @click="abrirModal(evento)" title="Editar">
             <i class="fas fa-pen"></i>
           </button>
@@ -72,6 +75,10 @@
               <label class="form-label fw-semibold">Ingressos por inscrição</label>
               <input v-model.number="form.quantidade" type="number" class="form-control" min="1" max="100" />
             </div>
+            <div class="form-check form-switch mt-3">
+              <input id="inscricaoEgressos" v-model="form.inscricao_egressos" :true-value="1" :false-value="0" type="checkbox" class="form-check-input" role="switch" />
+              <label class="form-check-label fw-semibold" for="inscricaoEgressos">Permitir inscrição de egressos</label>
+            </div>
             <div class="mt-3">
               <label class="form-label fw-semibold">Status</label>
               <select v-model="form.status" class="form-select">
@@ -106,7 +113,7 @@ const eventos = ref([]);
 const carregando = ref(false);
 const salvando = ref(false);
 const alerta = ref({ msg: null, tipo: 'success' });
-const form = ref({ id: null, descricao: '', inicio: '', fim: '', status: 1, quantidade: 1 });
+const form = ref({ id: null, descricao: '', inicio: '', fim: '', status: 1, quantidade: 1, inscricao_egressos: 1 });
 let modal = null;
 
 const formatarData = (d) => d ? new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
@@ -131,7 +138,7 @@ const carregar = async () => {
 const abrirModal = (evento = null) => {
   form.value = evento
     ? { ...evento, inicio: evento.inicio?.slice(0, 16), fim: evento.fim?.slice(0, 16) }
-    : { id: null, descricao: '', inicio: '', fim: '', status: 1, quantidade: 1 };
+    : { id: null, descricao: '', inicio: '', fim: '', status: 1, quantidade: 1, inscricao_egressos: 1 };
   modal.show();
 };
 

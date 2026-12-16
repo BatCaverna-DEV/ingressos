@@ -93,6 +93,10 @@
             <p class="self-status-sub">Sua inscrição foi recusada pelo administrador.</p>
           </div>
           <!-- Sem inscrição -->
+          <div v-else-if="usuarioAtual?.categoria === 3 && evento && evento.inscricao_egressos !== 1">
+            <p class="self-status-label"><i class="fas fa-ban me-1" style="color:#64748b"></i> Inscrições encerradas</p>
+            <p class="self-status-sub">As inscrições de egressos estão desabilitadas neste evento.</p>
+          </div>
           <div v-else>
             <p class="self-status-label">Inscreva-se neste evento</p>
             <p class="self-status-sub">Após validação pelo administrador, seus ingressos serão liberados.</p>
