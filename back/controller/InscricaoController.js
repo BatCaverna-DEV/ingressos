@@ -1,5 +1,5 @@
-import QRCode from 'qrcode';
 import { Inscricao, Ingresso, Evento, Usuario, Categoria } from '../model/index.js';
+import { emitirIngressosPorDia } from '../helpers/ingressos.js';
 import { sucesso, erro } from '../helpers/resposta.js';
 
 const CATEGORIA_NOME = { 2: 'Estudante', 3: 'Externo' };
@@ -17,7 +17,7 @@ export const listar = async (req, res) => {
         { model: Usuario, as: 'usuario', attributes: ['id', 'nome', 'email'] },
         { model: Evento, as: 'evento', attributes: ['id', 'descricao'] },
         { model: Categoria, as: 'categoria', attributes: ['id', 'descricao'] },
-        { model: Ingresso, as: 'ingressos', attributes: ['id', 'codigo', 'status', 'qrcode'] },
+        { model: Ingresso, as: 'ingressos', attributes: ['id', 'codigo', 'status', 'qrcode', 'data'] },
       ],
     });
     return sucesso(res, inscricoes);
@@ -70,15 +70,10 @@ export const criar = async (req, res) => {
     const inscricao = await Inscricao.create({ usuarios_id, eventos_id, categorias_id: categoria.id, status: precisaValidacao ? 0 : 1 });
 
     if (!precisaValidacao) {
-      const quantidade = evento.quantidade || 1;
-      const ingressos = await Promise.all(
-        Array.from({ length: quantidade }, async () => {
-          const codigo = `ING-${Date.now()}-${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
-          const qrcode = await QRCode.toDataURL(codigo);
-          return Ingresso.create({ codigo, status: 1, qrcode, categorias_id: categoria.id, eventos_id, usuarios_id, inscricoes_id: inscricao.id });
-        })
-      );
-      return sucesso(res, { inscricao, ingressos }, `Inscrição confirmada! ${quantidade} ingresso(s) emitido(s).`, 201);
+      const { ingressos, quantidade, dias } = await emitirIngressosPorDia(evento, {
+        categorias_id: categoria.id, usuarios_id, inscricoes_id: inscricao.id,
+      });
+      return sucesso(res, { inscricao, ingressos }, `Inscrição confirmada! ${ingressos.length} ingresso(s) emitido(s) (${quantidade} por dia, ${dias} dia(s)).`, 201);
     }
 
     return sucesso(res, { inscricao }, 'Inscrição realizada! Aguarde a validação pelo administrador.', 201);
@@ -96,22 +91,14 @@ export const deferir = async (req, res) => {
     await inscricao.update({ status: 1 });
 
     const evento = await Evento.findByPk(inscricao.eventos_id);
-    const quantidade = evento?.quantidade || 1;
-    const ingressos = await Promise.all(
-      Array.from({ length: quantidade }, async () => {
-        const codigo = `ING-${Date.now()}-${Math.random().toString(36).substring(2, 7).toUpperCase()}`;
-        const qrcode = await QRCode.toDataURL(codigo);
-        return Ingresso.create({
-          codigo, status: 1, qrcode,
-          categorias_id: inscricao.categorias_id,
-          eventos_id: inscricao.eventos_id,
-          usuarios_id: inscricao.usuarios_id,
-          inscricoes_id: inscricao.id,
-        });
-      })
-    );
+    if (!evento) return erro(res, 'Evento não encontrado', 404);
+    const { ingressos, quantidade, dias } = await emitirIngressosPorDia(evento, {
+      categorias_id: inscricao.categorias_id,
+      usuarios_id: inscricao.usuarios_id,
+      inscricoes_id: inscricao.id,
+    });
 
-    return sucesso(res, { inscricao, ingressos }, `Inscrição deferida! ${quantidade} ingresso(s) emitido(s).`);
+    return sucesso(res, { inscricao, ingressos }, `Inscrição deferida! ${ingressos.length} ingresso(s) emitido(s) (${quantidade} por dia, ${dias} dia(s)).`);
   } catch (e) {
     return erro(res, 'Erro ao deferir inscrição', 500, e.message);
   }

@@ -177,6 +177,7 @@
                 <th>Código</th>
                 <th>Usuário</th>
                 <th>Categoria</th>
+                <th>Dia</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -201,6 +202,7 @@
                   <span v-else class="text-muted small">—</span>
                 </td>
                 <td>{{ ing.categoria?.descricao }}</td>
+                <td>{{ formatarDia(ing.data) || '—' }}</td>
                 <td>
                   <span :class="`ticket-status ${statusClass(ing.status)}`">
                     {{ statusLabel(ing.status) }}
@@ -245,7 +247,7 @@
             <div class="ticket-body">
               <div class="ticket-info">
                 <p class="ticket-event">{{ evento?.descricao }}</p>
-                <p class="ticket-meta"><i class="fas fa-calendar-alt me-1"></i>{{ formatarData(evento?.inicio) }}</p>
+                <p class="ticket-meta"><i class="fas fa-calendar-alt me-1"></i>{{ ing.data ? `Dia ${formatarDia(ing.data)}` : formatarData(evento?.inicio) }}</p>
                 <p class="ticket-meta"><i class="fas fa-map-marker-alt me-1"></i>IFMA Campus Coelho Neto</p>
                 <p class="ticket-meta"><i class="fas fa-tags me-1"></i>{{ minhaInscricao.categoria?.descricao }}</p>
                 <p class="ticket-num">#{{ String(idx + 1).padStart(2, '0') }}</p>
@@ -299,7 +301,7 @@
           </div>
           <div class="modal-body">
             <p class="text-muted small mb-3">
-              Serão emitidos automaticamente <strong>{{ evento?.quantidade }}</strong> ingresso(s) ao confirmar.
+              Serão emitidos automaticamente <strong>{{ evento?.quantidade }}</strong> ingresso(s) por dia do evento ao confirmar.
             </p>
             <div class="mb-3 usuario-combo">
               <label class="form-label fw-semibold">Usuário</label>
@@ -428,6 +430,7 @@ const limparUsuarioSelecionado = () => {
   formInscricao.value.usuarios_id = '';
 };
 
+const formatarDia = (d) => d ? d.split('-').reverse().join('/') : '';
 const formatarData = (d) => d ? new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
 const statusLabel = (s) => ({ 1: 'Disponível', 2: 'Usado', 0: 'Cancelado' }[s] || '-');
 const statusClass = (s) => ({ 1: 'status-available', 2: 'status-used', 0: 'status-cancelled' }[s] || '');
@@ -590,7 +593,7 @@ const baixarPDF = async (ing) => {
   pdf.setTextColor(100, 116, 139);
 
   const linhas = [
-    `Data: ${formatarData(evento.value?.inicio)}`,
+    ing.data ? `Dia: ${formatarDia(ing.data)}` : `Data: ${formatarData(evento.value?.inicio)}`,
     `Local: IFMA Campus Coelho Neto`,
     `Categoria: ${minhaInscricao.value?.categoria?.descricao || ''}`,
   ];

@@ -26,6 +26,11 @@ const Ingresso = sequelize.define('ingressos', {
     type: DataTypes.TEXT,
     allowNull: true,
   },
+  data: {
+    type: DataTypes.DATEONLY,
+    allowNull: true,
+    comment: 'dia do evento em que o ingresso é válido (null = qualquer dia)',
+  },
   categorias_id: {
     type: DataTypes.UUID,
     allowNull: false,
