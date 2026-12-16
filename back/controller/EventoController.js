@@ -24,8 +24,13 @@ export const buscar = async (req, res) => {
 
 export const criar = async (req, res) => {
   try {
-    const { descricao, inicio, fim, status } = req.body;
-    const evento = await Evento.create({ descricao, inicio, fim, status: status ?? 1 });
+    const { descricao, inicio, fim, status, quantidade, inscricao_egressos } = req.body;
+    const evento = await Evento.create({
+      descricao, inicio, fim,
+      status: status ?? 1,
+      quantidade: quantidade ?? 1,
+      inscricao_egressos: inscricao_egressos ?? 1,
+    });
     return sucesso(res, evento, 'Evento criado', 201);
   } catch (e) {
     return erro(res, 'Erro ao criar evento', 500, e.message);

@@ -63,6 +63,10 @@ export const criar = async (req, res) => {
     if (!evento) return erro(res, 'Evento não encontrado', 404);
     if (evento.status !== 1) return erro(res, 'Evento inativo', 400);
 
+    if (usuario.categoria === 3 && evento.inscricao_egressos !== 1) {
+      return erro(res, 'As inscrições de egressos estão desabilitadas para este evento', 403);
+    }
+
     const jaInscrito = await Inscricao.findOne({ where: { usuarios_id, eventos_id } });
     if (jaInscrito) return erro(res, 'Você já possui uma inscrição neste evento', 409);
 
